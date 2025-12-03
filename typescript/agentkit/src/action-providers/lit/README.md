@@ -1,85 +1,69 @@
 # Lit Action Provider
 
-This directory contains the **LitActionProvider** implementation, which provides actions for lit operations.
+The Lit Action Provider enables AgentKit agents to interact with Lit Protocol for programmable cryptography, decentralized access control, and automated signing.
 
-## Overview
+## Features
 
-The LitActionProvider is designed to work with CdpWalletProvider for blockchain interactions. It provides a set of actions that enable [describe the main purpose/functionality].
+- **Environment Encryption**: Encrypt and decrypt `.env` files using your wallet.
+- **ECDSA Signing**: Sign messages using Lit Protocol Programmable Key Pairs (PKPs).
+- **ERC20 Transfer**: Transfer ERC20 tokens securely via Lit Actions.
+- **Uniswap Swap**: Execute token swaps on Uniswap via Lit Actions.
 
-## Directory Structure
+## Configuration
 
-```
-lit/
-├── litActionProvider.ts       # Main provider implementation
-├── litActionProvider.test.ts  # Provider test suite
-├── exampleAction.test.ts           # Example action test suite
-├── schemas.ts                      # Action schemas and types
-├── index.ts                        # Package exports
-└── README.md                       # Documentation (this file)
+The provider can be configured via the constructor or environment variables.
+
+### Environment Variables
+
+- `LIT_NETWORK`: The Lit network to connect to (default: `datil-dev`).
+- `PKP_ETH_ADDRESS`: The Ethereum address of your PKP (Required for signing, transfers, and swaps).
+
+### Constructor Options
+
+```typescript
+const litProvider = new LitActionProvider({
+  litNetwork: "datil-dev", // "datil-dev", "datil-test", "datil"
+  debug: false
+});
 ```
 
 ## Actions
 
-### Example Action
-- `example-action`: Template action implementation
-  - **Purpose**: Demonstrates the basic structure of an action
-  - **Input**:
-    - `fieldName` (string): A descriptive name for the field (1-100 chars)
-    - `amount` (string): The amount as a decimal string (e.g. "1.5")
-    - `optionalField` (string, optional): Optional parameter example
-  - **Output**: String describing the action result
-  - **Example**:
-    ```typescript
-    const result = await provider.exampleAction(walletProvider, {
-      fieldName: "test",
-      amount: "1.0"
-    });
-    ```
+### `lit_hello`
+Tests connectivity to the Lit Network.
 
-## Implementation Details
+### `lit_encrypt_env`
+Encrypts your `.env` file.
+- `envPath`: Path to source `.env` (default: `.env`)
+- `encryptedPath`: Path to output (default: `.env.encrypted`)
+- `authorizedWallet`: Wallet address allowed to decrypt (defaults to current wallet)
 
-### Network Support
-This provider supports all evm networks.
+### `lit_decrypt_env`
+Decrypts your `.env.encrypted` file.
+- `encryptedPath`: Path to source (default: `.env.encrypted`)
+- `envPath`: Path to output (default: `.env`)
 
-### Wallet Provider Integration
-This provider is specifically designed to work with CdpWalletProvider. Key integration points:
-- Network compatibility checks
-- Transaction signing and execution
-- Balance and account management
+### `lit_ecdsa_sign`
+Signs a message using a Lit Action and your PKP.
+- `message`: The message to sign.
 
-## Adding New Actions
+### `lit_erc20_transfer`
+Transfers ERC20 tokens via a Lit Action.
+- `tokenAddress`: Token contract address.
+- `recipient`: Recipient address.
+- `amount`: Amount to transfer.
+- `chainId`: Chain ID.
+- `rpcUrl`: RPC URL.
 
-To add new actions:
+### `lit_uniswap_swap`
+Swaps tokens on Uniswap via a Lit Action.
+- `tokenIn`: Input token address.
+- `tokenOut`: Output token address.
+- `amountIn`: Amount of input token.
+- `chainId`: Chain ID.
+- `rpcUrl`: RPC URL.
 
-1. Define the schema in `schemas.ts`:
-   ```typescript
-   export const NewActionSchema = z.object({
-     // Define your action's parameters
-   });
-   ```
+## Requirements
 
-2. Implement the action in `litActionProvider.ts`:
-   ```typescript
-   @CreateAction({
-     name: "new_action",
-     description: "Description of what your action does",
-     schema: NewActionSchema,
-   })
-   async newAction(
-walletProvider: CdpWalletProvider,      args: z.infer<typeof NewActionSchema>
-   ): Promise<string> {
-     // Implement your action logic
-   }
-   ```
-
-## Testing
-
-When implementing new actions, ensure to:
-1. Add unit tests for schema validations
-2. Test network support
-
-## Notes
-
-- Add any specific considerations for this action provider
-- Document any prerequisites or setup requirements
-- Include relevant external documentation links
+- A configured `CdpWalletProvider` (or compatible wallet provider) is required to sign session signatures for Lit.
+- A PKP (Programmable Key Pair) minted on the corresponding Lit network.
